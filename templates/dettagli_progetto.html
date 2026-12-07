@@ -1,0 +1,148 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+
+{% block title %}
+    {{ progetto.titolo }}
+{% endblock %}
+
+{% block main %}
+    <div>
+        <section class="hero">
+            <h2>{{ progetto.titolo }}</h2><br>
+            <p>
+                <strong class="mini-title">Progetto aggiunto il:</strong><br>{{ progetto.data_creazione|default:"data non registrata" }}
+            </p>
+            <p>
+                <strong class="mini-title">Descrizione:</strong><br>{{ progetto.descrizione }}
+            </p>
+            <p>
+                <strong class="mini-title">Requisiti:</strong><br>{{ progetto.requisiti }}
+            </p>
+            <p>
+                <strong class="mini-title">Tempo stimato per completarlo: </strong> {{ progetto.tempo_stimato }} ore
+            </p>
+        </section>
+        <br>
+
+        <section class="hero">
+            <h2>Informazioni Azienda:</h2>
+            <p>
+                <strong class="mini-title">Nome azienda</strong>: {{ progetto.supervisore.filiale.azienda.nome }}<br>
+                <strong class="mini-title">Descrizione</strong>: {{ progetto.supervisore.filiale.azienda.descrizione }}<br>
+            </p>
+        </section>        
+        <br>
+
+        <section class="hero">
+            <h2>Dove viene svolto il progetto:</h2>
+            <p>
+                <strong class="mini-title">Comune</strong>: {{ progetto.supervisore.filiale.comune }}<br>
+                <strong class="mini-title">Citta</strong>: {{ progetto.supervisore.filiale.citta }}<br>
+                <strong class="mini-title">via</strong>: {{ progetto.supervisore.filiale.via }}<br>
+                <strong class="mini-title">numero civico</strong>: {{ progetto.supervisore.filiale.n_civico }}<br>
+            </p>
+        </section>
+
+        <br>
+        {% if type_account == "studente" %}
+            {% if progetto.is_completato %}
+                <p>Questo progetto è concluso: non si può più prendere in incarico.</p>
+            {% else %}
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <input type="submit" value="Prendi in incarico" class="btn btn-primary" id="main-cta">
+                </form>
+            {% endif %}
+        {% endif %}
+
+        {% if type_account == "supervisore" %}
+                <section class="hero">
+                    {% if progetto.is_completato %}
+                        <p class="mini-title">Hai dichiarato concluso questo progetto</p>
+                    {% endif %}
+                    <input type="submit" id="delete_project" value="Elimina il progetto" onclick="display_warning('Stai per eliminare il tuo progetto: gli studenti che ci lavorano dovranno sceglierne un altro (i loro diari restano). Sei sicuro di voler continuare?', 'elimina')" class="btn btn-primary" id="main-cta">
+                    {% if not progetto.is_completato %}
+                        <input type="submit" id="finish_project" value="progetto concluso" onclick="display_warning('Stai per dichiarare che il tuo progetto è concluso: gli studenti che ci lavorano lo hanno finito e potranno sceglierne un altro. Sei sicuro di voler continuare?', 'concludi')" class="btn btn-primary" id="main-cta">
+                    {% endif %}
+                    <div id="display_msg_warning" style="display: none;">
+                        <p id="dialogo"></p>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <!-- lo riempie display_warning con "elimina" o "concludi" -->
+                            <input type="hidden" name="azione" id="azione">
+                            <input type="submit" value="conferma" class="btn btn-primary" id="main-cta">
+                        </form>
+                    </div>
+                </section>
+
+            <script>
+                function display_warning(msg, azione)
+                {
+                    document.getElementById("azione").value = azione;
+
+                    div_warning = document.getElementById("display_msg_warning");
+                    div_warning.style.display = "block";
+
+                    div_warning = document.getElementById("dialogo");
+                    div_warning.innerHTML = msg;
+                }
+            </script>
+
+            <h2>Studenti che lavorano al progetto</h2>
+            <p>
+                cerca studente: <input type="text" placeholder="<nome> <cognome>">
+            </p>
+
+            {% if students_and_diaries %}
+                {% for pair in students_and_diaries %}
+                    <section class="studenti hero">
+                        <p><strong>nome</strong>: {{ pair.studente.user.first_name }}</p>
+                        <p><strong>cognome</strong>: {{ pair.studente.user.last_name }}</p>
+                        <p><strong>sezione</strong>: {{ pair.studente.anno_scolastico }} {{ pair.studente.sezione }}</p>
+                        <br>
+                        {% if pair.diario %}
+                            <p><a href="{% url 'diario_studente' diario_id=pair.diario.id %}" class="btn btn-primary">scrivi sul suo diario</a></p>
+                        {% else %}
+                            <p>Non ha ancora un diario: lo crea la scuola quando gli assegna un professore.</p>
+                        {% endif %}
+                    </section>
+                    <br>
+                {% endfor %}
+
+                <script>
+                    const list_student = {
+                        {% for pair in students_and_diaries %}
+                        "{{ pair.studente.user.first_name }} {{ pair.studente.user.last_name }}": {
+                            "info": [
+                                "{{ pair.studente.user.first_name }}",
+                                "{{ pair.studente.user.last_name }}",
+                                "{{ pair.studente.anno_scolastico }}",
+                                "{{ pair.studente.sezione }}"
+                            ],
+                            "diario": {
+                                "id": "{{ pair.diario.id }}",
+                                "pagine": [
+                                    {% for pagina in pair.diario.pagine.all %}
+                                    {
+                                        "data": "{{ pagina.data|date:'Y-m-d H:i' }}",
+                                        "contenuto": "{{ pagina.contenuto|escapejs }}"
+                                    }{% if not forloop.last %},{% endif %}
+                                    {% endfor %}
+                                ]
+                            }
+                        }{% if not forloop.last %},{% endif %}
+                        {% endfor %}
+                    };
+                    console.log(list_student);
+                </script>
+                <script src="{% static 'js/search.js'%}"></script>
+
+            {% else %}
+                Nessun studente attualmente sta lavorando al tuo progetto
+            {% endif %}
+        {% endif %}
+
+    </div>
+{% endblock %}

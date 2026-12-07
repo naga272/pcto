@@ -1,0 +1,22 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block title %}Errore{% endblock %}
+
+{% block main %}
+
+<div class="shell centrata">
+    <section class="hero" id="hero">
+        <div style="align-items:center; gap:12px; text-align: center; display:flex; flex-direction: row;">
+            <div style="float:left;">
+                <a href="{% url 'home' %}">
+                    <button class="btn btn-primary" id="main-cta">&lt;</button>
+                </a>
+            </div>
+            <h2 style="font-size:30px; text-align: center">Errore</h2>
+            {{ causa_errore }}
+        </div>
+    </section>
+</div>
+
+{% endblock %}

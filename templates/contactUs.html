@@ -1,0 +1,58 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block title %}Contattaci{% endblock %}
+
+{% block main %}
+
+<div class="shell centrata">
+    <section class="hero" id="hero">
+        <div style="text-align:center; margin-bottom: 24px;">
+            <h2 class="eyebrow" style="font-size:28px;">Contattaci</h2>
+            <p class="lead">Per qualsiasi informazione o supporto tecnico puoi contattarci ai seguenti recapiti.</p>
+        </div>
+
+        <div style="
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+            padding: 26px;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 30px rgba(2,4,14,0.6);
+        ">
+            <div>
+                <span class="mini-title">Email</span>
+                <p style="margin-top:6px; font-size:15px; color:var(--text);">vrtf03000v@istruzione.it</p>
+            </div>
+
+            <div>
+                <span class="mini-title">Telefono</span>
+                <p style="margin-top:6px; font-size:15px; color:var(--text);">045/8101428</p>
+            </div>
+
+            <div>
+                <span class="mini-title">Indirizzo</span>
+                <p style="margin-top:6px; font-size:15px; color:var(--text);">
+                    Piazzalele R. Guardini 1, 37138 Verona (VR)
+                </p>
+            </div>
+
+            <div>
+                <span class="mini-title">Orari</span>
+                <p style="margin-top:6px; font-size:15px; color:var(--text);">
+                    Lunedì - Venerdì: 08:00 - 17:00<br>
+                    Sabato - Domenica: Chiuso
+                </p>
+            </div>
+        </div>
+
+        <a href="{% url 'home' %}" style="margin-top:32px; display:inline-block;">
+            <button class="btn btn-primary" id="main-cta">Torna alla Home</button>
+        </a>
+    </section>
+</div>
+
+{% endblock %}

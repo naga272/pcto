@@ -1,0 +1,55 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+
+{% block title %}
+    Diario di {{ studente.user.last_name }} - {{ studente.user.first_name }}
+{% endblock %}
+
+{% block main %}
+    <section class="hero" style="text-align:center">
+        <h2>Diario di {{ studente.user.first_name }} {{ studente.user.last_name }}</h2>
+        <p>
+            Classe {{ studente.anno_scolastico }} {{ studente.sezione }}
+            {% if studente.progetto %} - progetto: {{ studente.progetto.titolo }}{% endif %}
+        </p>
+    </section>
+    <br>
+
+    <!-- solo il tutor scrive: il professore legge e basta -->
+    {% if puo_scrivere %}
+        <section class="hero" style="text-align:center">
+            <h2>Inserisci una nuova Pagina</h2>
+            <form method="POST">
+                {% csrf_token %}
+                <textarea
+                    placeholder="Esprimi cosa ha fatto oggi questo studente"
+                    name="{{ formNewPagina.contenuto.name }}"
+                    rows="6"
+                    cols="60"
+                    style="resize: vertical;"
+                    required
+                ></textarea>
+                <br>
+                <button class="btn btn-primary" id="main-cta">Invia</button>
+                <br>
+            </form>
+        </section>
+        <br><br>
+    {% endif %}
+
+    {% for pagina in pagine %}
+        <section class="hero">
+            <p>{{ pagina.data }}</p>
+            <p>
+                {{ pagina.contenuto }}
+            </p>
+            <p>Firmato da: {{ pagina.supervisore.user.last_name }} {{ pagina.supervisore.user.first_name }}</p>
+        </section>
+        <hr>
+    {% empty %}
+        <section class="hero">
+            <p>Nessuna pagina compilata</p>
+        </section>
+    {% endfor %}
+{% endblock %}

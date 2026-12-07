@@ -1,0 +1,58 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block title %}Login{% endblock %}
+
+{% block main %}
+
+<div class="shell centrata">
+    <section class="hero" id="hero">
+        <div style="align-items:center; gap:12px; text-align: center; display:flex; flex-direction: row;">
+            <div style="float:left;">
+                <a href="{% url 'home' %}">
+                    <button class="btn btn-primary" id="main-cta">&lt;</button>
+                </a>
+            </div>
+            <h2 style="font-size:30px; text-align: center">Login</h2>
+        </div>
+
+        <form method="post" style="margin-top:24px; text-align: center;">
+            {% csrf_token %}
+            <input 
+                type="text"
+                placeholder="username"
+                name={{ form.username.name }}
+            ><br>
+            {% if form.username.errors %}
+                <div style="color:red; font-size:14px;">
+                    {{ form.username.errors.0 }}
+                </div>
+            {% endif %}
+            <br>
+
+            <input 
+                type="password"
+                placeholder="password"
+                name={{ form.password.name }}
+            >
+            {% if form.password.errors %}
+                <div style="color:red; font-size:14px;">
+                    {{ form.password.errors.0 }}
+                </div>
+            {% endif %}
+            <br><br>
+
+            {% if form.non_field_errors %}
+                <div style="color:red; font-size:14px;">
+                    {{ form.non_field_errors.0 }}
+                </div>
+            {% endif %}
+            <button class="btn btn-primary" id="main-cta">Login</button>
+        </form><br>
+        <div style="text-align: center">
+            <a href="{% url 'password_reset' %}" class="eyebrow">Password dimenticata?</a>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

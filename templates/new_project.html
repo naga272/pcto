@@ -1,0 +1,25 @@
+{% extends "components/base.html" %}
+{% load static %}
+
+{% block title %}Nuovo progetto{% endblock %}
+
+{% block main %}
+
+<div class="shell centrata">
+    <section class="hero" id="hero">
+        <div style="align-items:center; gap:12px; text-align: center; display:flex; flex-direction: row;">
+            <a href="{% url 'home' %}">
+                <button class="btn btn-primary" id="main-cta">&lt;</button>
+            </a>
+            <h2 class="eyebrow" style="margin:0; font-size:30px">Add New Project</h2>
+        </div>
+
+        <form method="post" style="margin-top:24px; text-align: center;">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary" id="main-cta">Confirm</button>
+        </form>
+    </section>
+</div>
+
+{% endblock %}
